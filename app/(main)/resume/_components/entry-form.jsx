@@ -1,4 +1,4 @@
-// app/resume/_components/entry-form.jsx
+// app/(main)/resume/_components/entry-form.jsx
 "use client";
 
 import { useEffect, useState } from "react";
@@ -16,7 +16,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { entrySchema } from "@/app/lib/schema";
-import { Sparkles, PlusCircle, X, Pencil, Save, Loader2 } from "lucide-react";
+import { Sparkles, PlusCircle, X, Loader2 } from "lucide-react";
 import { improveWithAI } from "@/actions/resume";
 import { toast } from "sonner";
 import useFetch from "@/hooks/use-fetch";
@@ -27,8 +27,28 @@ const formatDisplayDate = (dateString) => {
   return format(date, "MMM yyyy");
 };
 
+const PLACEHOLDERS = {
+  Experience: {
+    title: "Role / Job Title",
+    organization: "Company / Organization",
+  },
+  Education: {
+    title: "Class / Degree",
+    organization: "School / University",
+  },
+  Project: {
+    title: "Project Title",
+    organization: "Tech Stack / Organization",
+  },
+};
+
 export function EntryForm({ type, entries, onChange }) {
   const [isAdding, setIsAdding] = useState(false);
+
+  const placeholders = PLACEHOLDERS[type] || {
+    title: "Title",
+    organization: "Organization",
+  };
 
   const {
     register,
@@ -76,7 +96,6 @@ export function EntryForm({ type, entries, onChange }) {
     error: improveError,
   } = useFetch(improveWithAI);
 
-  // Add this effect to handle the improvement result
   useEffect(() => {
     if (improvedContent && !isImproving) {
       setValue("description", improvedContent);
@@ -87,7 +106,6 @@ export function EntryForm({ type, entries, onChange }) {
     }
   }, [improvedContent, improveError, isImproving, setValue]);
 
-  // Replace handleImproveDescription with this
   const handleImproveDescription = async () => {
     const description = watch("description");
     if (!description) {
@@ -97,9 +115,11 @@ export function EntryForm({ type, entries, onChange }) {
 
     await improveWithAIFn({
       current: description,
-      type: type.toLowerCase(), // 'experience', 'education', or 'project'
+      type: type.toLowerCase(),
     });
   };
+
+  const checkboxId = `current-${type.toLowerCase()}`;
 
   return (
     <div className="space-y-4">
@@ -142,7 +162,7 @@ export function EntryForm({ type, entries, onChange }) {
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Input
-                  placeholder="Class/Degree"
+                  placeholder={placeholders.title}
                   {...register("title")}
                   error={errors.title}
                 />
@@ -152,7 +172,7 @@ export function EntryForm({ type, entries, onChange }) {
               </div>
               <div className="space-y-2">
                 <Input
-                  placeholder="School/University"
+                  placeholder={placeholders.organization}
                   {...register("organization")}
                   error={errors.organization}
                 />
@@ -195,7 +215,7 @@ export function EntryForm({ type, entries, onChange }) {
             <div className="flex items-center space-x-2">
               <input
                 type="checkbox"
-                id="current"
+                id={checkboxId}
                 {...register("current")}
                 onChange={(e) => {
                   setValue("current", e.target.checked);
@@ -204,7 +224,7 @@ export function EntryForm({ type, entries, onChange }) {
                   }
                 }}
               />
-              <label htmlFor="current">Current {type}</label>
+              <label htmlFor={checkboxId}>Current {type}</label>
             </div>
 
             <div className="space-y-2">
@@ -261,6 +281,7 @@ export function EntryForm({ type, entries, onChange }) {
 
       {!isAdding && (
         <Button
+          type="button"
           className="w-full"
           variant="outline"
           onClick={() => setIsAdding(true)}
