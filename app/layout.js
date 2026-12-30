@@ -3,6 +3,7 @@ import "./globals.css";
 
 import { ClerkProvider } from "@clerk/nextjs";
 import { dark } from "@clerk/themes";
+import NextTopLoader from "nextjs-toploader";
 
 import { ThemeProvider } from "@/components/theme-provider";
 import Header from "@/components/header";
@@ -33,6 +34,7 @@ export default function RootLayout({ children }) {
         <body
           className={`${spaceGrotesk.className} min-h-screen flex flex-col`}
         >
+          <NextTopLoader color="#3b82f6" showSpinner={false} />
           <ThemeProvider
             attribute="class"
             defaultTheme="dark"
@@ -41,15 +43,11 @@ export default function RootLayout({ children }) {
           >
             <Header />
 
-            <main className="flex-1">
-              {children}
-            </main>
+            <main className="flex-1">{children}</main>
 
             <footer className="border-t bg-muted/40 py-8">
               <div className="container mx-auto px-4 text-center text-sm text-muted-foreground">
-                <p>
-                  © 2026 Code Development Platform. All rights reserved.
-                </p>
+                <p>© 2026 Career Development Platform. All rights reserved.</p>
 
                 <p className="mt-2">
                   Contact us at{" "}
